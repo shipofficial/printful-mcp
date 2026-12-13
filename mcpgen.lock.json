@@ -1,0 +1,22 @@
+{
+ "generator": "mcpgen 0.1.0",
+ "spec": {
+  "source": "https://developers.printful.com/docs/openapi.json",
+  "raw_sha256": "5496588a4195ed9dcd8732ef1226eb6a6fbbeaa225fb6851a2894d9b9a72811e",
+  "canonical_sha256": "7dd1a46a39ac41bfd0dfb751d5d2626e5becdbed67f3256e1d5f66a547f4b6e7",
+  "bytes": 654434,
+  "original_format": "openapi-3.0.0",
+  "operation_count": 56,
+  "spec_title": "API Documentation | Printful",
+  "spec_version": "1.0",
+  "total_operations": 56,
+  "selected_operations": 21,
+  "compaction": {
+   "collapsed_objects": 4,
+   "dropped_props": 26,
+   "capped_enums": 0
+  }
+ },
+ "curation_sha256": "e777e1642bd35ff016faa0f10360df6ea7f3ea6b6799eaf529842b339cbb37a9",
+ "manifest_sha256": "2ae4df29a180b288f9afff369343f6885208691170083c0631664a40b15f0846"
+}

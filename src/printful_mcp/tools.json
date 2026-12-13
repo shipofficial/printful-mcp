@@ -1,0 +1,1620 @@
+{
+ "server": {
+  "name": "printful-mcp",
+  "display_name": "Printful",
+  "version": "0.1.0",
+  "vendor": "Printful",
+  "env_prefix": "PRINTFUL",
+  "base_url": "https://api.printful.com",
+  "instructions": "Printful is a print-on-demand and fulfillment service: a catalog of blank products, per-store sync products (your designs on catalog variants), and orders that Printful prints and ships. Catalog products and variants have numeric ids; sync products and variants are the store's own listings. Orders are created as drafts first (printful_create_order never confirms); a draft is only charged and sent to production after printful_confirm_order. If the token is an account-level token, pass x_pf_store_id (from printful_get_stores) on store-scoped tools; store-level tokens do not need it. Use printful_estimate_order_costs and printful_calculate_shipping_rates before ordering. Lists use offset and limit (max 100). Writes need PRINTFUL_ENABLE_WRITES=1; confirming or cancelling orders affects real money and production.",
+  "rate_limit_rps": 2,
+  "timeout_s": 30
+ },
+ "auth": [
+  {
+   "type": "bearer",
+   "token_env": "PRINTFUL_API_TOKEN"
+  }
+ ],
+ "tools": [
+  {
+   "name": "printful_get_stores",
+   "title": "Get stores",
+   "description": "List the stores connected to the account (id, name, type). Use these ids as x_pf_store_id on store-scoped tools.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/stores",
+    "params": [],
+    "body": null,
+    "operationId": "getStores"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_list_catalog_products",
+   "title": "List catalog products",
+   "description": "List Printful's blank catalog products (t-shirts, mugs, posters, ...), optionally by category id. Use when: choosing a base product for a new design.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "category_id": {
+      "type": "string",
+      "description": "A comma-separated list of Category IDs of the Products that are to be returned"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/products",
+    "params": [
+     {
+      "arg": "category_id",
+      "in": "query",
+      "name": "category_id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "getProducts"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_get_catalog_product",
+   "title": "Get catalog product",
+   "description": "Get one catalog product with all its variants (sizes, colors), prices, print areas and availability.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/products/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "getProductById"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_get_catalog_variant",
+   "title": "Get catalog variant",
+   "description": "Get one catalog variant by variant id (size and color) with price, stock status and its product.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/products/variant/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "getVariantById"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_list_catalog_categories",
+   "title": "List catalog categories",
+   "description": "List catalog categories (id, title, parent) to filter catalog products.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {},
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/categories",
+    "params": [],
+    "body": null,
+    "operationId": "getCategories"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_list_sync_products",
+   "title": "List sync products",
+   "description": "List the store's sync products (designs on catalog items), optionally by status or category.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "all",
+       "synced",
+       "unsynced",
+       "ignored",
+       "imported",
+       "discontinued",
+       "out_of_stock"
+      ],
+      "description": "Parameter used to filter results by status/group of Sync Products"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/store/products",
+    "params": [
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "status",
+      "in": "query",
+      "name": "status",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "getSyncProducts"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_get_sync_product",
+   "title": "Get sync product",
+   "description": "Get one sync product with its sync variants, retail prices, SKUs and print files.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/store/products/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "getSyncProductById"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_list_warehouse_products",
+   "title": "List warehouse products",
+   "description": "List products stored in Printful warehouses, searchable by name, with stock quantities.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "limit": {
+      "type": "integer",
+      "description": "Number of items per page (max 100)"
+     },
+     "offset": {
+      "type": "integer",
+      "description": "Result set offset"
+     },
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/warehouse/products",
+    "params": [
+     {
+      "arg": "limit",
+      "in": "query",
+      "name": "limit",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "offset",
+      "in": "query",
+      "name": "offset",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "getWarehouseProducts"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_get_statistics",
+   "title": "Get statistics",
+   "description": "Get store statistics (sales, costs, profit) for a date range. report_types lists which reports to return.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     },
+     "date_from": {
+      "type": "string",
+      "format": "date",
+      "description": "The beginning of the period to get the statistics from (date in `Y-m-d` format)."
+     },
+     "date_to": {
+      "type": "string",
+      "format": "date",
+      "description": "The end of the period to get the statistics from (date in `Y-m-d` format)."
+     },
+     "currency": {
+      "type": "string",
+      "description": "The currency (3-letter code) to return the statistics in. You can also specify `display_currency` as the valu…"
+     },
+     "report_types": {
+      "type": "string",
+      "description": "A comma-separated list of report types to be retrieved."
+     }
+    },
+    "required": [
+     "date_from",
+     "date_to",
+     "report_types"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/reports/statistics",
+    "params": [
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "date_from",
+      "in": "query",
+      "name": "date_from",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "date_to",
+      "in": "query",
+      "name": "date_to",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "currency",
+      "in": "query",
+      "name": "currency",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "report_types",
+      "in": "query",
+      "name": "report_types",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "getStatistics"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_list_orders",
+   "title": "List orders",
+   "description": "List orders, optionally by status (draft, pending, inprocess, fulfilled, canceled, ...), with offset and limit.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "status": {
+      "type": "string",
+      "description": "Filter by order status"
+     },
+     "offset": {
+      "type": "integer",
+      "description": "Result set offset"
+     },
+     "limit": {
+      "type": "integer",
+      "description": "Number of items per page (max 100)"
+     }
+    },
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/orders",
+    "params": [
+     {
+      "arg": "status",
+      "in": "query",
+      "name": "status",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "offset",
+      "in": "query",
+      "name": "offset",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "limit",
+      "in": "query",
+      "name": "limit",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "getOrders"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_get_order",
+   "title": "Get order",
+   "description": "Get one order by Printful id or by external id prefixed with @ (for example @my-order-123), with items, costs and shipments.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/orders/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "getOrderById"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_estimate_order_costs",
+   "title": "Estimate order costs",
+   "description": "Estimate item, shipping and tax costs for an order without creating it. Same input as printful_create_order.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     },
+     "recipient": {
+      "type": "object",
+      "description": "Shipping address of the customer",
+      "required": [
+       "name",
+       "address1",
+       "city",
+       "country_code"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "company": {
+        "type": "string"
+       },
+       "address1": {
+        "type": "string"
+       },
+       "address2": {
+        "type": "string"
+       },
+       "city": {
+        "type": "string"
+       },
+       "state_code": {
+        "type": "string",
+        "description": "Required for US, CA, AU"
+       },
+       "country_code": {
+        "type": "string",
+        "description": "ISO 3166 alpha-2, e.g. US"
+       },
+       "zip": {
+        "type": "string"
+       },
+       "phone": {
+        "type": "string"
+       },
+       "email": {
+        "type": "string"
+       }
+      }
+     },
+     "items": {
+      "type": "array",
+      "description": "Order lines. Identify each by variant_id (catalog) or sync_variant_id / external_variant_id (store).",
+      "items": {
+       "type": "object",
+       "properties": {
+        "variant_id": {
+         "type": "integer",
+         "description": "Catalog variant id"
+        },
+        "sync_variant_id": {
+         "type": "integer",
+         "description": "Store sync variant id"
+        },
+        "external_variant_id": {
+         "type": "string"
+        },
+        "quantity": {
+         "type": "integer"
+        },
+        "retail_price": {
+         "type": "string",
+         "description": "Shown on the packing slip"
+        },
+        "name": {
+         "type": "string"
+        },
+        "files": {
+         "type": "array",
+         "description": "Print files for catalog variants",
+         "items": {
+          "type": "object",
+          "properties": {
+           "url": {
+            "type": "string",
+            "format": "uri"
+           },
+           "type": {
+            "type": "string",
+            "description": "Placement, e.g. default or back"
+           }
+          },
+          "required": [
+           "url"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "shipping": {
+      "type": "string",
+      "description": "Shipping method id, e.g. STANDARD"
+     }
+    },
+    "required": [
+     "recipient",
+     "items"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "POST",
+    "path": "/orders/estimate-costs",
+    "params": [
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "recipient",
+       "name": "recipient"
+      },
+      {
+       "arg": "items",
+       "name": "items"
+      },
+      {
+       "arg": "shipping",
+       "name": "shipping"
+      }
+     ]
+    },
+    "operationId": "estimateOrderCosts"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_calculate_shipping_rates",
+   "title": "Calculate shipping rates",
+   "description": "Get available shipping methods and prices for a recipient address and a list of items.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     },
+     "recipient": {
+      "type": "object",
+      "description": "Shipping address of the customer",
+      "required": [
+       "name",
+       "address1",
+       "city",
+       "country_code"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "company": {
+        "type": "string"
+       },
+       "address1": {
+        "type": "string"
+       },
+       "address2": {
+        "type": "string"
+       },
+       "city": {
+        "type": "string"
+       },
+       "state_code": {
+        "type": "string",
+        "description": "Required for US, CA, AU"
+       },
+       "country_code": {
+        "type": "string",
+        "description": "ISO 3166 alpha-2, e.g. US"
+       },
+       "zip": {
+        "type": "string"
+       },
+       "phone": {
+        "type": "string"
+       },
+       "email": {
+        "type": "string"
+       }
+      }
+     },
+     "items": {
+      "type": "array",
+      "description": "Order lines. Identify each by variant_id (catalog) or sync_variant_id / external_variant_id (store).",
+      "items": {
+       "type": "object",
+       "properties": {
+        "variant_id": {
+         "type": "integer",
+         "description": "Catalog variant id"
+        },
+        "sync_variant_id": {
+         "type": "integer",
+         "description": "Store sync variant id"
+        },
+        "external_variant_id": {
+         "type": "string"
+        },
+        "quantity": {
+         "type": "integer"
+        },
+        "retail_price": {
+         "type": "string",
+         "description": "Shown on the packing slip"
+        },
+        "name": {
+         "type": "string"
+        },
+        "files": {
+         "type": "array",
+         "description": "Print files for catalog variants",
+         "items": {
+          "type": "object",
+          "properties": {
+           "url": {
+            "type": "string",
+            "format": "uri"
+           },
+           "type": {
+            "type": "string",
+            "description": "Placement, e.g. default or back"
+           }
+          },
+          "required": [
+           "url"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "currency": {
+      "type": "string",
+      "description": "Currency code for the rates, e.g. USD"
+     }
+    },
+    "required": [
+     "recipient",
+     "items"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "POST",
+    "path": "/shipping/rates",
+    "params": [
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "recipient",
+       "name": "recipient"
+      },
+      {
+       "arg": "items",
+       "name": "items"
+      },
+      {
+       "arg": "currency",
+       "name": "currency"
+      }
+     ]
+    },
+    "operationId": "calculateShippingRates"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_get_file",
+   "title": "Get file",
+   "description": "Get one file from the Printful file library by id (status, preview URL, dimensions).",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "read",
+   "http": {
+    "method": "GET",
+    "path": "/files/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "getFile"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_add_file",
+   "title": "Add file",
+   "description": "Add a design file to the Printful file library from a public URL and get its file id for use in order items. Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     },
+     "type": {
+      "type": "string",
+      "description": "Role of the file"
+     },
+     "url": {
+      "type": "string",
+      "description": "Source URL where the file is downloaded from. The use of .ai .psd and .tiff files have been depreciated, if y…"
+     },
+     "filename": {
+      "type": "string",
+      "description": "File name"
+     },
+     "visible": {
+      "type": "boolean",
+      "description": "Show file in the Printfile Library (default true)"
+     }
+    },
+    "required": [
+     "url"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/files",
+    "params": [
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "type",
+       "name": "type"
+      },
+      {
+       "arg": "url",
+       "name": "url"
+      },
+      {
+       "arg": "filename",
+       "name": "filename"
+      },
+      {
+       "arg": "visible",
+       "name": "visible"
+      }
+     ]
+    },
+    "operationId": "addFile"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_create_order",
+   "title": "Create order",
+   "description": "Create a DRAFT order (recipient, items, optional shipping method). It is not charged or produced until printful_confirm_order. Writes data; confirm intent with the user first. Use when: the user asks to place an order; run estimate_order_costs first and confirm the total.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     },
+     "recipient": {
+      "type": "object",
+      "description": "Shipping address of the customer",
+      "required": [
+       "name",
+       "address1",
+       "city",
+       "country_code"
+      ],
+      "properties": {
+       "name": {
+        "type": "string"
+       },
+       "company": {
+        "type": "string"
+       },
+       "address1": {
+        "type": "string"
+       },
+       "address2": {
+        "type": "string"
+       },
+       "city": {
+        "type": "string"
+       },
+       "state_code": {
+        "type": "string",
+        "description": "Required for US, CA, AU"
+       },
+       "country_code": {
+        "type": "string",
+        "description": "ISO 3166 alpha-2, e.g. US"
+       },
+       "zip": {
+        "type": "string"
+       },
+       "phone": {
+        "type": "string"
+       },
+       "email": {
+        "type": "string"
+       }
+      }
+     },
+     "items": {
+      "type": "array",
+      "description": "Order lines. Identify each by variant_id (catalog) or sync_variant_id / external_variant_id (store).",
+      "items": {
+       "type": "object",
+       "properties": {
+        "variant_id": {
+         "type": "integer",
+         "description": "Catalog variant id"
+        },
+        "sync_variant_id": {
+         "type": "integer",
+         "description": "Store sync variant id"
+        },
+        "external_variant_id": {
+         "type": "string"
+        },
+        "quantity": {
+         "type": "integer"
+        },
+        "retail_price": {
+         "type": "string",
+         "description": "Shown on the packing slip"
+        },
+        "name": {
+         "type": "string"
+        },
+        "files": {
+         "type": "array",
+         "description": "Print files for catalog variants",
+         "items": {
+          "type": "object",
+          "properties": {
+           "url": {
+            "type": "string",
+            "format": "uri"
+           },
+           "type": {
+            "type": "string",
+            "description": "Placement, e.g. default or back"
+           }
+          },
+          "required": [
+           "url"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "external_id": {
+      "type": "string",
+      "description": "Your own order id; later usable as @id"
+     },
+     "shipping": {
+      "type": "string",
+      "description": "Shipping method id from calculate_shipping_rates, default STANDARD"
+     },
+     "gift": {
+      "type": "object",
+      "description": "Optional gift message",
+      "properties": {
+       "subject": {
+        "type": "string"
+       },
+       "message": {
+        "type": "string"
+       }
+      }
+     },
+     "packing_slip": {
+      "type": "object",
+      "description": "Optional custom packing slip branding",
+      "additionalProperties": true
+     }
+    },
+    "required": [
+     "recipient",
+     "items"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/orders",
+    "params": [
+     {
+      "arg": null,
+      "in": "query",
+      "name": "confirm",
+      "const": false
+     },
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "recipient",
+       "name": "recipient"
+      },
+      {
+       "arg": "items",
+       "name": "items"
+      },
+      {
+       "arg": "external_id",
+       "name": "external_id"
+      },
+      {
+       "arg": "shipping",
+       "name": "shipping"
+      },
+      {
+       "arg": "gift",
+       "name": "gift"
+      },
+      {
+       "arg": "packing_slip",
+       "name": "packing_slip"
+      }
+     ]
+    },
+    "operationId": "createOrder"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_confirm_order",
+   "title": "Confirm order",
+   "description": "Confirm a draft order so Printful charges the account and sends it to production. Spends money. Writes data; confirm intent with the user first. Use when: only after the user approved the estimated costs of this exact draft.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/orders/{id}/confirm",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "confirmOrderById"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_create_sync_product",
+   "title": "Create sync product",
+   "description": "Create a product in the store by placing design files on catalog variants (sync_product plus sync_variants). Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     },
+     "sync_product": {
+      "type": "object",
+      "properties": {
+       "external_id": {
+        "type": "string",
+        "description": "Product ID from the Ecommerce platform"
+       },
+       "name": {
+        "type": "string",
+        "description": "Product name"
+       },
+       "thumbnail": {
+        "type": "string",
+        "description": "Thumbnail image URL. Although we do not limit thumbnail image size, we recommend to keep it reasonably small."
+       },
+       "is_ignored": {
+        "type": "boolean",
+        "description": "Indicates if this Sync Product is ignored"
+       }
+      },
+      "required": [
+       "name"
+      ],
+      "description": "Information about the SyncProduct"
+     },
+     "sync_variants": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true,
+       "description": "Information about the SyncVariant Object with fields: external_id, variant_id, retail_price, is_ignored, sku, product, files, options, availability_status"
+      },
+      "description": "Information about the Sync Variants"
+     }
+    },
+    "required": [
+     "sync_product",
+     "sync_variants"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": false,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "POST",
+    "path": "/store/products",
+    "params": [
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "sync_product",
+       "name": "sync_product"
+      },
+      {
+       "arg": "sync_variants",
+       "name": "sync_variants"
+      }
+     ]
+    },
+    "operationId": "createSyncProduct"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_update_sync_variant",
+   "title": "Update sync variant",
+   "description": "Update one sync variant's retail price, sku or print files. Writes data; confirm intent with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     },
+     "external_id": {
+      "type": "string",
+      "description": "Variant ID from the Ecommerce platform"
+     },
+     "retail_price": {
+      "type": "string",
+      "description": "Retail price that this item is sold for"
+     },
+     "is_ignored": {
+      "type": "boolean",
+      "description": "Indicates if this Sync Variant is ignored"
+     },
+     "sku": {
+      "type": "string",
+      "description": "SKU of this Sync Variant"
+     },
+     "files": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": true,
+       "description": "Information about the File SyncVariantFile with fields: type, url, options, filename, visible"
+      },
+      "description": "Array of attached printfiles / preview images"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "write",
+   "http": {
+    "method": "PUT",
+    "path": "/store/variants/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": {
+     "mode": "fields",
+     "content_type": "application/json",
+     "fields": [
+      {
+       "arg": "external_id",
+       "name": "external_id"
+      },
+      {
+       "arg": "retail_price",
+       "name": "retail_price"
+      },
+      {
+       "arg": "is_ignored",
+       "name": "is_ignored"
+      },
+      {
+       "arg": "sku",
+       "name": "sku"
+      },
+      {
+       "arg": "files",
+       "name": "files"
+      }
+     ]
+    },
+    "operationId": "updateSyncVariant"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_cancel_order",
+   "title": "Cancel order",
+   "description": "Cancel an order that is still draft or not yet in production. DESTRUCTIVE: changes or deletes existing data; confirm with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "destructive",
+   "http": {
+    "method": "DELETE",
+    "path": "/orders/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "cancelOrderById"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  },
+  {
+   "name": "printful_delete_sync_product",
+   "title": "Delete sync product",
+   "description": "Permanently delete a sync product and all its sync variants from the store. DESTRUCTIVE: changes or deletes existing data; confirm with the user first.",
+   "inputSchema": {
+    "type": "object",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "x_pf_store_id": {
+      "type": "string",
+      "description": "Use this to specify which store you want to use (required only for account level token). The store IDs can be…"
+     }
+    },
+    "required": [
+     "id"
+    ],
+    "additionalProperties": false
+   },
+   "annotations": {
+    "readOnlyHint": false,
+    "destructiveHint": true,
+    "idempotentHint": true,
+    "openWorldHint": true
+   },
+   "tier": "destructive",
+   "http": {
+    "method": "DELETE",
+    "path": "/store/products/{id}",
+    "params": [
+     {
+      "arg": "id",
+      "in": "path",
+      "name": "id",
+      "style": null,
+      "explode": null
+     },
+     {
+      "arg": "x_pf_store_id",
+      "in": "header",
+      "name": "X-PF-Store-Id",
+      "style": null,
+      "explode": null
+     }
+    ],
+    "body": null,
+    "operationId": "deleteSyncProduct"
+   },
+   "response": {
+    "max_items": 50,
+    "drop_fields": []
+   }
+  }
+ ],
+ "source": {
+  "source": "https://developers.printful.com/docs/openapi.json",
+  "raw_sha256": "5496588a4195ed9dcd8732ef1226eb6a6fbbeaa225fb6851a2894d9b9a72811e",
+  "canonical_sha256": "7dd1a46a39ac41bfd0dfb751d5d2626e5becdbed67f3256e1d5f66a547f4b6e7",
+  "bytes": 654434,
+  "original_format": "openapi-3.0.0",
+  "operation_count": 56,
+  "spec_title": "API Documentation | Printful",
+  "spec_version": "1.0",
+  "total_operations": 56,
+  "selected_operations": 21,
+  "compaction": {
+   "collapsed_objects": 4,
+   "dropped_props": 26,
+   "capped_enums": 0
+  }
+ }
+}

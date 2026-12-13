@@ -1,0 +1,23 @@
+[project]
+name = "printful-mcp"
+version = "0.1.0"
+description = "Curated MCP server for the Printful API (21 tools, read-only by default)"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "ShipOfficial", email = "hello@shipofficial.dev"}]
+requires-python = ">=3.11"
+dependencies = ["mcp>=2.3,<3", "httpx>=0.27", "jsonschema>=4.20", "uvicorn>=0.30", "starlette>=0.40"]
+
+[project.urls]
+Homepage = "https://shipofficial.dev"
+Repository = "https://github.com/shipofficial/printful-mcp"
+
+[project.scripts]
+printful-mcp = "printful_mcp.server:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/printful_mcp"]

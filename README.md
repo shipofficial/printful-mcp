@@ -129,6 +129,5 @@ stdio and Streamable HTTP, invokes every tool, and checks safety, schema and pac
 CI (`.github/workflows/ci.yml`) runs the same checks on Python 3.11-3.13.
 
 ## Maintainer
-Maintained by [ShipOfficial](https://shipofficial.dev) · repository: https://github.com/shipofficial/printful-mcp · registry name: `io.github.shipofficial/printful-mcp`
+Maintained by [ShipOfficial](https://shipofficial.dev) · repository: https://github.com/shipofficial/printful-mcp · registry name: `dev.shipofficial/printful` · hosted endpoint: `https://mcp.shipofficial.dev/printful/mcp`
 
-<!-- mcp-name: io.github.shipofficial/printful-mcp -->

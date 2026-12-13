@@ -94,7 +94,8 @@
     "type": "object",
     "properties": {
      "id": {
-      "type": "string"
+      "type": "integer",
+      "description": "Product ID."
      }
     },
     "required": [
@@ -137,7 +138,8 @@
     "type": "object",
     "properties": {
      "id": {
-      "type": "string"
+      "type": "integer",
+      "description": "Variant id"
      }
     },
     "required": [
@@ -269,7 +271,15 @@
     "type": "object",
     "properties": {
      "id": {
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "description": "Sync Product ID (integer) or External ID (if prefixed with @)"
      },
      "x_pf_store_id": {
       "type": "string",
@@ -541,7 +551,15 @@
     "type": "object",
     "properties": {
      "id": {
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       }
+      ],
+      "description": "Order ID (integer) or External ID (if prefixed with @)"
      },
      "x_pf_store_id": {
       "type": "string",
@@ -915,7 +933,8 @@
     "type": "object",
     "properties": {
      "id": {
-      "type": "string"
+      "type": "integer",
+      "description": "File ID."
      },
      "x_pf_store_id": {
       "type": "string",
@@ -1249,7 +1268,15 @@
     "type": "object",
     "properties": {
      "id": {
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       }
+      ],
+      "description": "Order ID (integer) or External ID (if prefixed with @)"
      },
      "x_pf_store_id": {
       "type": "string",
@@ -1395,7 +1422,15 @@
     "type": "object",
     "properties": {
      "id": {
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "description": "Sync Variant ID (integer) or External ID (if prefixed with @)"
      },
      "x_pf_store_id": {
       "type": "string",
@@ -1499,7 +1534,15 @@
     "type": "object",
     "properties": {
      "id": {
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "integer"
+       }
+      ],
+      "description": "Order ID (integer) or External ID (if prefixed with @)"
      },
      "x_pf_store_id": {
       "type": "string",
@@ -1553,7 +1596,15 @@
     "type": "object",
     "properties": {
      "id": {
-      "type": "string"
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "description": "Sync Product ID (integer) or External ID (if prefixed with @)"
      },
      "x_pf_store_id": {
       "type": "string",
@@ -1601,7 +1652,7 @@
   }
  ],
  "source": {
-  "source": "https://developers.printful.com/docs/openapi.json",
+  "source": "demos/printful/spec/openapi.json",
   "raw_sha256": "5496588a4195ed9dcd8732ef1226eb6a6fbbeaa225fb6851a2894d9b9a72811e",
   "canonical_sha256": "7dd1a46a39ac41bfd0dfb751d5d2626e5becdbed67f3256e1d5f66a547f4b6e7",
   "bytes": 654434,

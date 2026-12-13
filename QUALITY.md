@@ -1,15 +1,15 @@
 # Quality Scorecard: Printful MCP Server
 
-Generated 2026-12-13 21:46 IST by mcp-harness against a local mock API built from the vendor's OpenAPI spec (no vendor keys used).
+Generated 2026-12-14 00:26 IST by mcp-harness against a local mock API built from the vendor's OpenAPI spec (no vendor keys used).
 
 **Readiness: 100.0/100**  |  Tests: **98/98 passed**  |  Tools: **21** ({'read': 14, 'write': 5, 'destructive': 2})  |  Annotation coverage: **100.0%**
 
 | Metric | Value |
 |---|---|
 | Spec | API Documentation | Printful 1.0 (openapi-3.0.0, 56 operations, sha256 `7dd1a46a39ac…`) |
-| Avg tool definition size (est. tokens) | 219.3 |
+| Avg tool definition size (est. tokens) | 228.0 |
 | Largest tool definition (est. tokens) | 604 |
-| All tool definitions (bytes) | 20121 |
+| All tool definitions (bytes) | 20873 |
 
 ## Score components
 | Component | Points |

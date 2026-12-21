@@ -1,5 +1,7 @@
 # Printful MCP Server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-shipofficial-printful-mcp-575322d5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-shipofficial-printful-mcp-575322d5)
+
 > Unofficial demo server. Not affiliated with or endorsed by Printful.
 
 Curated [Model Context Protocol](https://modelcontextprotocol.io) server for the Printful API: **21 task-level tools** (from 56 raw API operations), compact schemas, safety annotations on every tool, retries with backoff, and structured errors an agent can act on.

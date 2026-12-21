@@ -1,6 +1,7 @@
 # Printful MCP Server
 
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-shipofficial-printful-mcp-575322d5/badge.svg)](https://www.tensorblock.co/mcp/servers/github-shipofficial-printful-mcp-575322d5)
+[![shipofficial/printful-mcp MCP server](https://glama.ai/mcp/servers/shipofficial/printful-mcp/badges/score.svg)](https://glama.ai/mcp/servers/shipofficial/printful-mcp)
 
 > Unofficial demo server. Not affiliated with or endorsed by Printful.
 
@@ -135,6 +136,10 @@ The harness starts a local mock API generated from the pinned OpenAPI spec snaps
 stdio and Streamable HTTP, invokes every tool, and checks safety, schema and packaging rules. It uses no vendor keys.
 `harness/`, `mcpgen/` and `monitor/specdiff.py` are the ShipOfficial toolchain (see https://github.com/shipofficial/mcpgen).
 CI (`.github/workflows/ci.yml`) runs the same checks on Python 3.11-3.13.
+
+## Glama listing
+
+This server is listed on Glama: [shipofficial/printful-mcp on Glama](https://glama.ai/mcp/servers/shipofficial/printful-mcp). The listing shows the server's tools and its Glama quality score, and lets you test the server online with [MCP Inspector](https://glama.ai/mcp/inspector). The hosted remote endpoint is listed as a Glama connector: [dev.shipofficial/printful](https://glama.ai/mcp/connectors/dev.shipofficial/printful).
 
 ## Maintainer
 Maintained by [ShipOfficial](https://shipofficial.dev) · repository: https://github.com/shipofficial/printful-mcp · registry name: `dev.shipofficial/printful` · hosted endpoint: `https://mcp.shipofficial.dev/printful/mcp`
